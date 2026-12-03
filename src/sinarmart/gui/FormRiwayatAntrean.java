@@ -81,6 +81,7 @@ public class FormRiwayatAntrean extends javax.swing.JFrame {
         jScrollPaneTabel = new javax.swing.JScrollPane();
         tblRiwayat = new javax.swing.JTable();
         btnSyncSekarang = new javax.swing.JButton();
+        btnKirimUlang = new javax.swing.JButton();
         btnLihatStruk = new javax.swing.JButton();
         btnHapusTransaksi = new javax.swing.JButton();
         btnTutup = new javax.swing.JButton();
@@ -153,6 +154,13 @@ public class FormRiwayatAntrean extends javax.swing.JFrame {
             }
         });
 
+        btnKirimUlang.setText("Simulasi Kirim Ulang");
+        btnKirimUlang.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnKirimUlangActionPerformed(evt);
+            }
+        });
+
         btnLihatStruk.setText("Lihat Struk");
         btnLihatStruk.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -184,11 +192,13 @@ public class FormRiwayatAntrean extends javax.swing.JFrame {
                     .addComponent(panelStatusBar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(jScrollPaneTabel, javax.swing.GroupLayout.DEFAULT_SIZE, 800, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(btnSyncSekarang, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnLihatStruk, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnHapusTransaksi, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnSyncSekarang, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnKirimUlang, javax.swing.GroupLayout.PREFERRED_SIZE, 165, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnLihatStruk, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnHapusTransaksi, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(btnTutup, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(25, 25, 25))
@@ -203,6 +213,7 @@ public class FormRiwayatAntrean extends javax.swing.JFrame {
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnSyncSekarang, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnKirimUlang, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnLihatStruk, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnHapusTransaksi, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnTutup, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -234,6 +245,58 @@ public class FormRiwayatAntrean extends javax.swing.JFrame {
             JOptionPane.INFORMATION_MESSAGE
         );
     }                                               
+
+    private void btnKirimUlangActionPerformed(java.awt.event.ActionEvent evt) {                                              
+        if (!service.getServer().isOnline()) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Server sedang OFFLINE! Hubungkan jaringan terlebih dahulu.",
+                "Koneksi Offline",
+                JOptionPane.WARNING_MESSAGE
+            );
+            return;
+        }
+
+        int row = tblRiwayat.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih salah satu transaksi yang sudah TERKIRIM untuk simulasi kirim ulang!", "Peringatan", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String noTrx = (String) modelTabel.getValueAt(row, 0);
+        Transaksi target = null;
+        for (Transaksi t : antreanKirim.getDaftarTransaksi()) {
+            if (t.getNoTransaksi().equals(noTrx)) {
+                target = t;
+                break;
+            }
+        }
+        if (target == null) return;
+
+        boolean tercatatBaru = service.getServer().kirimTransaksi(target);
+        muatData();
+
+        if (!tercatatBaru) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Simulasi Respons Hilang -> Kirim Ulang:\n" +
+                "No. Transaksi : " + target.getNoTransaksi() + "\n" +
+                "Unique Key    : " + target.getUniqueKey() + "\n" +
+                "Status Server : DIABAIKAN (Kunci unik sudah terdaftar!)\n" +
+                "Total di Server: " + service.getServer().getJumlahTransaksiServer() + " transaksi (Tidak ada duplikasi ganda).",
+                "Pencegahan Duplikasi (Idempotensi)",
+                JOptionPane.INFORMATION_MESSAGE
+            );
+        } else {
+            JOptionPane.showMessageDialog(
+                this,
+                "Transaksi " + target.getNoTransaksi() + " baru saja dikirim ke server.\n" +
+                "Klik 'Simulasi Kirim Ulang' sekali lagi untuk melihat pencegahan duplikasi!",
+                "Terkirim Pertama Kali",
+                JOptionPane.INFORMATION_MESSAGE
+            );
+        }
+    }                                             
 
     private void btnLihatStrukActionPerformed(java.awt.event.ActionEvent evt) {                                              
         int row = tblRiwayat.getSelectedRow();
@@ -299,6 +362,7 @@ public class FormRiwayatAntrean extends javax.swing.JFrame {
 
     // Variables declaration - do not modify                     
     private javax.swing.JButton btnHapusTransaksi;
+    private javax.swing.JButton btnKirimUlang;
     private javax.swing.JButton btnLihatStruk;
     private javax.swing.JButton btnSyncSekarang;
     private javax.swing.JButton btnTutup;

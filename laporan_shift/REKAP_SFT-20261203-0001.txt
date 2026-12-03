@@ -4,15 +4,15 @@
 ====================================
 ID Shift    : SFT-20261203-0001
 Kasir       : Rina
-Waktu Buka  : 03-12-2026 17:38:41
-Waktu Tutup : 03-12-2026 17:40:51
+Waktu Buka  : 03-12-2026 21:03:19
+Waktu Tutup : 03-12-2026 21:17:15
 ------------------------------------
 Modal Awal          : Rp 200,000
-Penjualan Tunai     : Rp 68,000
+Penjualan Tunai     : Rp 0
 Penjualan Non-Tunai : Rp 0
-Total Transaksi     : 1
-Uang Seharusnya     : Rp 268,000
-Uang Fisik Laci     : Rp 268,000
+Total Transaksi     : 0
+Uang Seharusnya     : Rp 200,000
+Uang Fisik Laci     : Rp 200,000
 Selisih             : Rp 0
 Status Shift        : TERKUNCI (CLOSED)
 ====================================
