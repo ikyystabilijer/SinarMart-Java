@@ -1,0 +1,18 @@
+====================================
+    REKAP TUTUP SHIFT KASIR
+        TOKO SINAR MART
+====================================
+ID Shift    : SFT-20261203-0002
+Kasir       : Rina
+Waktu Buka  : 03-12-2026 15:11:48
+Waktu Tutup : 03-12-2026 15:16:09
+------------------------------------
+Modal Awal          : Rp 200,000
+Penjualan Tunai     : Rp 0
+Penjualan Non-Tunai : Rp 21,000
+Total Transaksi     : 2
+Uang Seharusnya     : Rp 200,000
+Uang Fisik Laci     : Rp 200,000
+Selisih             : Rp 0
+Status Shift        : TERKUNCI (CLOSED)
+====================================

@@ -315,7 +315,18 @@ CREATE TABLE `pemasok` (
 --
 
 INSERT INTO `pemasok` (`id`, `nama`, `kontak`) VALUES
-(1, 'CV Tirta Makmur', '0812-0000-0001');
+(1, 'CV Tirta Makmur', '0812-0000-0001'),
+(2, 'PT Sumber Pangan Jaya', '0812-0000-0002'),
+(3, 'UD Sembako Sejahtera', '0812-0000-0003'),
+(4, 'PT Minuman Segar Nusantara', '0812-0000-0004'),
+(5, 'CV Snack Mandiri', '0812-0000-0005'),
+(6, 'PT Indo Grosir Distribusi', '0812-0000-0006'),
+(7, 'CV Berkah Tani', '0812-0000-0007'),
+(8, 'PT Surya Kebersihan', '0812-0000-0008'),
+(9, 'UD Cahaya Abadi', '0812-0000-0009'),
+(10, 'CV Mitra Niaga', '0812-0000-0010'),
+(11, 'PT Prima Rasa Food', '0812-0000-0011'),
+(12, 'CV Harapan Baru', '0812-0000-0012');
 
 -- --------------------------------------------------------
 
@@ -326,6 +337,7 @@ INSERT INTO `pemasok` (`id`, `nama`, `kontak`) VALUES
 CREATE TABLE `penerimaan` (
   `id` int(11) NOT NULL,
   `no_faktur` varchar(50) NOT NULL,
+  `no_po` varchar(50) DEFAULT NULL,
   `pemasok_id` int(11) NOT NULL,
   `tanggal` date NOT NULL,
   `status_verifikasi` enum('menunggu','disetujui','ditolak') DEFAULT 'menunggu',
@@ -339,8 +351,33 @@ CREATE TABLE `penerimaan` (
 -- Dumping data for table `penerimaan`
 --
 
-INSERT INTO `penerimaan` (`id`, `no_faktur`, `pemasok_id`, `tanggal`, `status_verifikasi`, `status_bayar`, `jatuh_tempo`, `dibuat_oleh`, `diverifikasi_oleh`) VALUES
-(1, 'FKT-20261205-001', 1, '2026-12-05', 'disetujui', 'utang', '2026-12-19', 3, 1);
+INSERT INTO `penerimaan` (`id`, `no_faktur`, `no_po`, `pemasok_id`, `tanggal`, `status_verifikasi`, `status_bayar`, `jatuh_tempo`, `dibuat_oleh`, `diverifikasi_oleh`) VALUES
+(1, 'FKT-20261205-001', 'PO-20261205-0001', 1, '2026-12-05', 'disetujui', 'utang', '2026-12-19', 3, 1);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `purchase_order`
+--
+
+CREATE TABLE `purchase_order` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `no_po` varchar(50) NOT NULL,
+  `pemasok_id` int(11) NOT NULL,
+  `kode_barang` varchar(20) NOT NULL,
+  `jumlah_order` int(11) NOT NULL,
+  `tanggal` date NOT NULL,
+  `status` enum('menunggu_penerimaan','dikirim','diterima','selesai') DEFAULT 'menunggu_penerimaan',
+  `dibuat_oleh` int(11) NOT NULL,
+  `catatan` text DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `no_po` (`no_po`),
+  KEY `pemasok_id` (`pemasok_id`),
+  KEY `kode_barang` (`kode_barang`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT INTO `purchase_order` (`id`, `no_po`, `pemasok_id`, `kode_barang`, `jumlah_order`, `tanggal`, `status`, `dibuat_oleh`, `catatan`) VALUES
+(1, 'PO-20261205-0001', 1, 'B004', 24, '2026-12-05', 'selesai', 3, 'Order rutin air mineral 24 botol');
 
 -- --------------------------------------------------------
 
@@ -353,7 +390,8 @@ CREATE TABLE `pengguna` (
   `nama` varchar(100) NOT NULL,
   `username` varchar(50) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
-  `peran` enum('pemilik','kasir','admin_gudang') NOT NULL,
+  `peran` enum('pemilik','kasir','admin_gudang','pemasok') NOT NULL,
+  `pemasok_id` int(11) DEFAULT NULL,
   `aktif` tinyint(1) DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -361,10 +399,11 @@ CREATE TABLE `pengguna` (
 -- Dumping data for table `pengguna`
 --
 
-INSERT INTO `pengguna` (`id`, `nama`, `username`, `password_hash`, `peran`, `aktif`) VALUES
-(1, 'Pemilik', 'pemilik', 'ce6a7ecb9ee3c6d2b1c1d77fca97eb3afcd8aa8e226dfb2b71895c33a9888c97', 'pemilik', 1),
-(2, 'Rina', 'rina', 'ce6a7ecb9ee3c6d2b1c1d77fca97eb3afcd8aa8e226dfb2b71895c33a9888c97', 'kasir', 1),
-(3, 'Admin Gudang', 'admin_gudang', 'ce6a7ecb9ee3c6d2b1c1d77fca97eb3afcd8aa8e226dfb2b71895c33a9888c97', 'admin_gudang', 1);
+INSERT INTO `pengguna` (`id`, `nama`, `username`, `password_hash`, `peran`, `pemasok_id`, `aktif`) VALUES
+(1, 'Pemilik', 'pemilik', 'ce6a7ecb9ee3c6d2b1c1d77fca97eb3afcd8aa8e226dfb2b71895c33a9888c97', 'pemilik', NULL, 1),
+(2, 'Rina', 'rina', 'ce6a7ecb9ee3c6d2b1c1d77fca97eb3afcd8aa8e226dfb2b71895c33a9888c97', 'kasir', NULL, 1),
+(3, 'Admin Gudang', 'admin_gudang', 'ce6a7ecb9ee3c6d2b1c1d77fca97eb3afcd8aa8e226dfb2b71895c33a9888c97', 'admin_gudang', NULL, 1),
+(4, 'CV Tirta Makmur', 'pemasok1', 'ce6a7ecb9ee3c6d2b1c1d77fca97eb3afcd8aa8e226dfb2b71895c33a9888c97', 'pemasok', 1, 1);
 
 -- --------------------------------------------------------
 
@@ -382,6 +421,8 @@ CREATE TABLE `retur` (
   `tindakan` enum('uang_kembali','tukar_barang') NOT NULL,
   `layak_jual` tinyint(1) DEFAULT 0,
   `status` enum('menunggu','disetujui','ditolak') DEFAULT 'menunggu',
+  `waktu_retur` datetime DEFAULT current_timestamp(),
+  `kerugian` decimal(12,2) DEFAULT 0.00,
   `disetujui_oleh` int(11) DEFAULT NULL
 ) ;
 
@@ -389,8 +430,8 @@ CREATE TABLE `retur` (
 -- Dumping data for table `retur`
 --
 
-INSERT INTO `retur` (`id`, `no_retur`, `transaksi_id`, `kode_barang`, `jumlah`, `alasan`, `tindakan`, `layak_jual`, `status`, `disetujui_oleh`) VALUES
-(1, 'RTR-20261206-0001', 1, 'B003', 1, 'Botol bocor', 'uang_kembali', 0, 'menunggu', NULL);
+INSERT INTO `retur` (`id`, `no_retur`, `transaksi_id`, `kode_barang`, `jumlah`, `alasan`, `tindakan`, `layak_jual`, `status`, `waktu_retur`, `kerugian`, `disetujui_oleh`) VALUES
+(1, 'RTR-20261206-0001', 1, 'B003', 1, 'Botol bocor', 'uang_kembali', 0, 'menunggu', '2026-12-06 10:00:00', 5000.00, NULL);
 
 -- --------------------------------------------------------
 
@@ -585,7 +626,7 @@ ALTER TABLE `jejak_perubahan`
 -- AUTO_INCREMENT for table `pemasok`
 --
 ALTER TABLE `pemasok`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- AUTO_INCREMENT for table `penerimaan`
@@ -597,7 +638,7 @@ ALTER TABLE `penerimaan`
 -- AUTO_INCREMENT for table `pengguna`
 --
 ALTER TABLE `pengguna`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `retur`

@@ -18,10 +18,16 @@ public class KasirService {
 
     private final Map<String, Barang> catalogBarang = new LinkedHashMap<>();
     private final List<Shift> riwayatShift = new ArrayList<>();
+    private final List<Pemasok> daftarPemasok = new ArrayList<>();
+    private final List<PurchaseOrder> daftarPO = new ArrayList<>();
+    private final List<PenerimaanBarang> daftarPenerimaan = new ArrayList<>();
+    private final List<ReturBarang> daftarRetur = new ArrayList<>();
     private Shift shiftAktif = null;
     private int counterTransaksiHariIni = 0;
     private String tanggalCounter = "";
     private int counterShiftHariIni = 0;
+    private int counterPoHariIni = 0;
+    private int counterReturHariIni = 0;
     private int currentUserId = 2; // Default Rina (id=2)
 
     private final LayananServer server = LayananServer.getInstance();
@@ -36,7 +42,10 @@ public class KasirService {
 
     public KasirService() {
         inisialisasiKatalogAwal();
+        inisialisasiDataAwalOperasional();
         muatBarangDariDatabase();
+        muatPemasokDariDatabase();
+        muatShiftDariDatabase();
     }
 
     private void inisialisasiKatalogAwal() {
@@ -96,12 +105,18 @@ public class KasirService {
         public String username;
         public String nama;
         public String role;
+        public int pemasokId;
 
         public UserInfo(int id, String username, String nama, String role) {
+            this(id, username, nama, role, 0);
+        }
+
+        public UserInfo(int id, String username, String nama, String role, int pemasokId) {
             this.id = id;
             this.username = username;
             this.nama = nama;
             this.role = role;
+            this.pemasokId = pemasokId;
         }
     }
 
@@ -125,7 +140,7 @@ public class KasirService {
         // Cek database terlebih dahulu jika online (tabel pengguna di sinar_mart)
         Connection conn = Koneksi.getKoneksi();
         if (conn != null) {
-            String sql = "SELECT id, nama, username, password_hash, peran FROM pengguna WHERE username = ? AND aktif = 1";
+            String sql = "SELECT id, nama, username, password_hash, peran, pemasok_id FROM pengguna WHERE username = ? AND aktif = 1";
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, username);
                 try (ResultSet rs = ps.executeQuery()) {
@@ -134,12 +149,14 @@ public class KasirService {
                         String inputHash = sha256(password);
                         if (dbHash != null && (dbHash.equalsIgnoreCase(inputHash) || dbHash.equals(password))) {
                             int uid = rs.getInt("id");
+                            int pid = rs.getInt("pemasok_id");
                             this.currentUserId = uid;
                             return new UserInfo(
                                 uid,
                                 rs.getString("username"),
                                 rs.getString("nama"),
-                                rs.getString("peran")
+                                rs.getString("peran"),
+                                pid
                             );
                         }
                     }
@@ -153,12 +170,17 @@ public class KasirService {
         if ("rina".equalsIgnoreCase(username) && "kasir123".equals(password)) {
             this.currentUserId = 2;
             return new UserInfo(2, "rina", "Rina", "kasir");
-        } else if ("agus".equalsIgnoreCase(username) && "admin123".equals(password)) {
+        } else if (("agus".equalsIgnoreCase(username) && "admin123".equals(password)) ||
+                   ("admin_gudang".equalsIgnoreCase(username) && "admin123".equals(password))) {
             this.currentUserId = 3;
-            return new UserInfo(3, "agus", "Agus Gudang", "admin_gudang");
-        } else if ("budi".equalsIgnoreCase(username) && "pemilik123".equals(password)) {
+            return new UserInfo(3, "admin_gudang", "Admin Gudang", "admin_gudang");
+        } else if (("budi".equalsIgnoreCase(username) && "pemilik123".equals(password)) ||
+                   ("pemilik".equalsIgnoreCase(username) && "pemilik123".equals(password))) {
             this.currentUserId = 1;
-            return new UserInfo(1, "budi", "Budi Santoso", "pemilik");
+            return new UserInfo(1, "pemilik", "Budi Santoso", "pemilik");
+        } else if ("pemasok1".equalsIgnoreCase(username) && "pemasok123".equals(password)) {
+            this.currentUserId = 4;
+            return new UserInfo(4, "pemasok1", "CV Tirta Makmur", "pemasok", 1);
         }
 
         return null;
@@ -411,4 +433,360 @@ public class KasirService {
 
     public LayananServer getServer() { return server; }
     public AntreanKirim getAntreanKirim() { return antreanKirim; }
+
+    // ==========================================
+    // P2: PEMASOK, PURCHASE ORDER & PENERIMAAN
+    // ==========================================
+    private void inisialisasiDataAwalOperasional() {
+        String[][] pData = {
+            {"1", "CV Tirta Makmur", "0812-0000-0001"},
+            {"2", "PT Sumber Pangan Jaya", "0812-0000-0002"},
+            {"3", "UD Sembako Sejahtera", "0812-0000-0003"},
+            {"4", "PT Minuman Segar Nusantara", "0812-0000-0004"},
+            {"5", "CV Snack Mandiri", "0812-0000-0005"},
+            {"6", "PT Indo Grosir Distribusi", "0812-0000-0006"},
+            {"7", "CV Berkah Tani", "0812-0000-0007"},
+            {"8", "PT Surya Kebersihan", "0812-0000-0008"},
+            {"9", "UD Cahaya Abadi", "0812-0000-0009"},
+            {"10", "CV Mitra Niaga", "0812-0000-0010"},
+            {"11", "PT Prima Rasa Food", "0812-0000-0011"},
+            {"12", "CV Harapan Baru", "0812-0000-0012"}
+        };
+        for (String[] row : pData) {
+            daftarPemasok.add(new Pemasok(Integer.parseInt(row[0]), row[1], row[2]));
+        }
+
+        // Contoh data Bukti Kasus 3 & 4 agar langsung terlihat saat demo
+        daftarPO.add(new PurchaseOrder(
+            1, "PO-20261205-0001", 1, "CV Tirta Makmur", "B004", "Air Mineral 600 ml",
+            24, new Date(), "Menunggu Penerimaan", "Admin Gudang", "Order rutin air mineral"
+        ));
+    }
+
+    private void muatPemasokDariDatabase() {
+        Connection conn = Koneksi.getKoneksi();
+        if (conn == null) return;
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery("SELECT id, nama, kontak FROM pemasok ORDER BY id")) {
+            List<Pemasok> dbList = new ArrayList<>();
+            while (rs.next()) {
+                dbList.add(new Pemasok(rs.getInt("id"), rs.getString("nama"), rs.getString("kontak")));
+            }
+            if (!dbList.isEmpty()) {
+                daftarPemasok.clear();
+                daftarPemasok.addAll(dbList);
+            }
+        } catch (SQLException ignore) {}
+    }
+
+    private void muatShiftDariDatabase() {
+        Connection conn = Koneksi.getKoneksi();
+        if (conn == null) return;
+        String sql = "SELECT s.id, s.kasir_id, COALESCE(p.nama, 'Kasir') AS nama_kasir, " +
+                     "s.waktu_buka, s.waktu_tutup, s.modal_awal, s.uang_fisik, s.selisih, s.terkunci " +
+                     "FROM shift s LEFT JOIN pengguna p ON p.id = s.kasir_id ORDER BY s.waktu_buka DESC";
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                int sid = rs.getInt("id");
+                String idStr = "SFT-DB-" + String.format("%04d", sid);
+                Shift sh = new Shift(idStr, rs.getString("nama_kasir"), rs.getDouble("modal_awal"));
+                sh.setDbShiftId(sid);
+                sh.setKasirId(rs.getInt("kasir_id"));
+                sh.setWaktuBuka(rs.getTimestamp("waktu_buka"));
+                if (rs.getTimestamp("waktu_tutup") != null) {
+                    sh.setWaktuTutup(rs.getTimestamp("waktu_tutup"));
+                }
+                if (rs.getBoolean("terkunci")) {
+                    sh.setUangFisikLaci(rs.getDouble("uang_fisik"));
+                    sh.setSelisih(rs.getDouble("selisih"));
+                    sh.setStatus("CLOSED");
+                }
+                riwayatShift.add(sh);
+            }
+        } catch (SQLException ignore) {}
+    }
+
+    public List<Pemasok> getSemuaPemasok() {
+        return new ArrayList<>(daftarPemasok);
+    }
+
+    public synchronized PurchaseOrder buatPurchaseOrder(Pemasok pemasok, Barang barang, int jumlahOrder, String dibuatOleh, String catatan) {
+        if (pemasok == null || barang == null) {
+            throw new IllegalArgumentException("Pemasok dan barang wajib dipilih!");
+        }
+        if (jumlahOrder <= 0) {
+            throw new IllegalArgumentException("Jumlah order harus lebih dari 0!");
+        }
+        counterPoHariIni++;
+        String today = new SimpleDateFormat("yyyyMMdd").format(new Date());
+        String noPo = String.format("PO-%s-%04d", today, counterPoHariIni);
+        int newId = daftarPO.size() + 1;
+        PurchaseOrder po = new PurchaseOrder(
+            newId, noPo, pemasok.getId(), pemasok.getNama(),
+            barang.getKodeBarang(), barang.getNamaBarang(),
+            jumlahOrder, new Date(), "Menunggu Penerimaan", dibuatOleh, catatan
+        );
+        daftarPO.add(po);
+
+        Connection conn = Koneksi.getKoneksi();
+        if (conn != null) {
+            String sql = "INSERT INTO purchase_order (no_po, pemasok_id, kode_barang, jumlah_order, tanggal, status, dibuat_oleh, catatan) " +
+                         "VALUES (?, ?, ?, ?, CURDATE(), 'menunggu_penerimaan', ?, ?)";
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, noPo);
+                ps.setInt(2, pemasok.getId());
+                ps.setString(3, barang.getKodeBarang());
+                ps.setInt(4, jumlahOrder);
+                ps.setInt(5, this.currentUserId);
+                ps.setString(6, catatan);
+                ps.executeUpdate();
+            } catch (SQLException ignore) {}
+        }
+        return po;
+    }
+
+    public List<PurchaseOrder> getSemuaPO() {
+        return new ArrayList<>(daftarPO);
+    }
+
+    public List<PurchaseOrder> getPOPemasok(int pemasokId) {
+        List<PurchaseOrder> list = new ArrayList<>();
+        for (PurchaseOrder po : daftarPO) {
+            if (pemasokId <= 0 || po.getPemasokId() == pemasokId) {
+                list.add(po);
+            }
+        }
+        return list;
+    }
+
+    public void tandaiPODikirim(String noPo) {
+        for (PurchaseOrder po : daftarPO) {
+            if (po.getNoPo().equals(noPo)) {
+                po.setStatus("Dikirim");
+                break;
+            }
+        }
+    }
+
+    public synchronized PenerimaanBarang catatPenerimaan(
+            String noFaktur, String noPo, Pemasok pemasok, Barang barang,
+            int jumlahFaktur, int jumlahBaik, int jumlahRusak, String catatan,
+            String statusBayar, Date jatuhTempo, String dibuatOleh) {
+        if (noFaktur == null || noFaktur.trim().isEmpty()) {
+            throw new IllegalArgumentException("Nomor faktur wajib diisi!");
+        }
+        if (pemasok == null || barang == null) {
+            throw new IllegalArgumentException("Pemasok dan barang wajib dipilih!");
+        }
+        if (jumlahBaik < 0 || jumlahRusak < 0 || (jumlahBaik + jumlahRusak) != jumlahFaktur) {
+            throw new IllegalArgumentException("Jumlah Baik + Jumlah Cacat/Rusak harus sama dengan Jumlah Faktur (" + jumlahFaktur + ")!");
+        }
+        if ("utang".equalsIgnoreCase(statusBayar) && jatuhTempo == null) {
+            throw new IllegalArgumentException("Tanggal jatuh tempo wajib diisi untuk pembayaran Utang Dagang!");
+        }
+
+        // Bukti Kasus 3: Stok BELUM diperbarui jika menunggu verifikasi pemilik
+        int newId = daftarPenerimaan.size() + 1;
+        PenerimaanBarang pb = new PenerimaanBarang(
+            newId, noFaktur.trim(), noPo, pemasok.getId(), pemasok.getNama(),
+            barang.getKodeBarang(), barang.getNamaBarang(), new Date(),
+            jumlahFaktur, jumlahBaik, jumlahRusak, catatan,
+            "menunggu", statusBayar.toLowerCase(), jatuhTempo, dibuatOleh, null
+        );
+        daftarPenerimaan.add(pb);
+
+        if (noPo != null && !noPo.trim().isEmpty()) {
+            for (PurchaseOrder po : daftarPO) {
+                if (po.getNoPo().equals(noPo)) {
+                    po.setStatus("Diterima (Menunggu Verifikasi)");
+                    break;
+                }
+            }
+        }
+        return pb;
+    }
+
+    public List<PenerimaanBarang> getSemuaPenerimaan() {
+        return new ArrayList<>(daftarPenerimaan);
+    }
+
+    public List<PenerimaanBarang> getPenerimaanPemasok(int pemasokId) {
+        List<PenerimaanBarang> list = new ArrayList<>();
+        for (PenerimaanBarang pb : daftarPenerimaan) {
+            if (pemasokId <= 0 || pb.getPemasokId() == pemasokId) {
+                list.add(pb);
+            }
+        }
+        return list;
+    }
+
+    public synchronized void verifikasiPenerimaan(int penerimaanId, boolean setuju, String namaPemilik) {
+        PenerimaanBarang target = null;
+        for (PenerimaanBarang pb : daftarPenerimaan) {
+            if (pb.getId() == penerimaanId) {
+                target = pb;
+                break;
+            }
+        }
+        if (target == null) {
+            throw new IllegalArgumentException("Data penerimaan tidak ditemukan!");
+        }
+        if (!"menunggu".equalsIgnoreCase(target.getStatusVerifikasi())) {
+            throw new IllegalStateException("Penerimaan ini sudah diverifikasi sebelumnya!");
+        }
+
+        target.setDiverifikasiOleh(namaPemilik);
+        if (setuju) {
+            target.setStatusVerifikasi("disetujui");
+            // Tambahkan hanya jumlahBaik ke stok jual; jumlahRusak tetap tercatat untuk klaim retur ke pemasok
+            Barang b = getBarang(target.getKodeBarang());
+            if (b != null && target.getJumlahBaik() > 0) {
+                b.tambahStok(target.getJumlahBaik());
+                simpanBarang(b);
+            }
+            if (target.getNoPo() != null) {
+                for (PurchaseOrder po : daftarPO) {
+                    if (po.getNoPo().equals(target.getNoPo())) {
+                        po.setStatus("Selesai");
+                        break;
+                    }
+                }
+            }
+        } else {
+            target.setStatusVerifikasi("ditolak");
+        }
+    }
+
+    // ==========================================
+    // P5: RETUR BARANG PELANGGAN
+    // ==========================================
+    public synchronized ReturBarang ajukanRetur(
+            String noTransaksi, String kodeBarang, int jumlah,
+            String alasan, String tindakan, boolean layakJual) {
+        if (noTransaksi == null || noTransaksi.trim().isEmpty()) {
+            throw new IllegalArgumentException("Nomor transaksi / struk wajib diisi (Aturan 7)!");
+        }
+        Transaksi trx = null;
+        for (Transaksi t : antreanKirim.getDaftarTransaksi()) {
+            if (t.getNoTransaksi().equalsIgnoreCase(noTransaksi.trim())) {
+                trx = t;
+                break;
+            }
+        }
+        if (trx == null) {
+            throw new IllegalArgumentException("Nomor transaksi '" + noTransaksi + "' tidak ditemukan! Retur wajib menyertakan struk sah (Aturan 7).");
+        }
+
+        // Aturan Bisnis 7: Retur maksimal 2 hari setelah pembelian
+        long diffMs = new Date().getTime() - trx.getTanggal().getTime();
+        long diffDays = diffMs / (1000L * 60 * 60 * 24);
+        if (diffDays > 2) {
+            throw new IllegalArgumentException("Retur DITOLAK: Pembelian sudah lewat batas waktu maksimal 2 hari (" + diffDays + " hari yang lalu)!");
+        }
+
+        DetailTransaksi detailItem = null;
+        for (DetailTransaksi d : trx.getItems()) {
+            if (d.getBarang().getKodeBarang().equalsIgnoreCase(kodeBarang)) {
+                detailItem = d;
+                break;
+            }
+        }
+        if (detailItem == null) {
+            throw new IllegalArgumentException("Barang '" + kodeBarang + "' tidak ada pada transaksi " + noTransaksi + "!");
+        }
+        if (jumlah <= 0 || jumlah > detailItem.getJumlah()) {
+            throw new IllegalArgumentException("Jumlah retur harus 1 s/d " + detailItem.getJumlah() + " (sesuai struk)!");
+        }
+
+        counterReturHariIni++;
+        String today = new SimpleDateFormat("yyyyMMdd").format(new Date());
+        String noRetur = String.format("RTR-%s-%04d", today, counterReturHariIni);
+        double nilai = detailItem.getHargaSatuan() * jumlah;
+        ReturBarang rb = new ReturBarang(
+            daftarRetur.size() + 1, noRetur, trx.getNoTransaksi(),
+            detailItem.getBarang().getKodeBarang(), detailItem.getBarang().getNamaBarang(),
+            jumlah, nilai, alasan, tindakan, layakJual, "menunggu", new Date(), null
+        );
+        daftarRetur.add(rb);
+        return rb;
+    }
+
+    public List<ReturBarang> getSemuaRetur() {
+        return new ArrayList<>(daftarRetur);
+    }
+
+    public synchronized void prosesReturPemilik(int returId, boolean setuju, String namaPemilik) {
+        ReturBarang target = null;
+        for (ReturBarang rb : daftarRetur) {
+            if (rb.getId() == returId) {
+                target = rb;
+                break;
+            }
+        }
+        if (target == null) {
+            throw new IllegalArgumentException("Data retur tidak ditemukan!");
+        }
+        if (!"menunggu".equalsIgnoreCase(target.getStatus())) {
+            throw new IllegalStateException("Retur ini sudah diproses sebelumnya!");
+        }
+        target.setDisetujuiOleh(namaPemilik);
+        if (setuju) {
+            target.setStatus("disetujui");
+            // Bukti Kasus 4: hanya barang layak jual yang masuk kembali ke stok jual; barang rusak dicatat sebagai kerugian
+            if (target.isLayakJual()) {
+                Barang b = getBarang(target.getKodeBarang());
+                if (b != null) {
+                    b.tambahStok(target.getJumlah());
+                    simpanBarang(b);
+                }
+            }
+        } else {
+            target.setStatus("ditolak");
+        }
+    }
+
+    // ==========================================
+    // P6: FILTER LAPORAN & REKAP SHIFT PERIODE
+    // ==========================================
+    public boolean cocokPeriode(Date tanggal, String periode) {
+        if (tanggal == null || periode == null || "Semua".equalsIgnoreCase(periode)) {
+            return true;
+        }
+        Calendar now = Calendar.getInstance();
+        Calendar target = Calendar.getInstance();
+        target.setTime(tanggal);
+
+        if ("Hari Ini".equalsIgnoreCase(periode) || "Harian".equalsIgnoreCase(periode)) {
+            return now.get(Calendar.YEAR) == target.get(Calendar.YEAR)
+                && now.get(Calendar.DAY_OF_YEAR) == target.get(Calendar.DAY_OF_YEAR);
+        } else if ("Minggu Ini".equalsIgnoreCase(periode) || "Mingguan".equalsIgnoreCase(periode)) {
+            return now.get(Calendar.YEAR) == target.get(Calendar.YEAR)
+                && now.get(Calendar.WEEK_OF_YEAR) == target.get(Calendar.WEEK_OF_YEAR);
+        } else if ("Bulan Ini".equalsIgnoreCase(periode) || "Bulanan".equalsIgnoreCase(periode)) {
+            return now.get(Calendar.YEAR) == target.get(Calendar.YEAR)
+                && now.get(Calendar.MONTH) == target.get(Calendar.MONTH);
+        }
+        return true;
+    }
+
+    public List<Transaksi> getTransaksiByPeriode(String periode) {
+        List<Transaksi> hasil = new ArrayList<>();
+        for (Transaksi t : antreanKirim.getDaftarTransaksi()) {
+            if (cocokPeriode(t.getTanggal(), periode)) {
+                hasil.add(t);
+            }
+        }
+        return hasil;
+    }
+
+    public List<Shift> getShiftByPeriode(String periode) {
+        List<Shift> hasil = new ArrayList<>();
+        for (Shift s : riwayatShift) {
+            if (cocokPeriode(s.getWaktuBuka(), periode)) {
+                hasil.add(s);
+            }
+        }
+        return hasil;
+    }
 }

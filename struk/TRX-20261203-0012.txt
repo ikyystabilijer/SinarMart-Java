@@ -1,0 +1,17 @@
+        TOKO SINAR MART
+   Jl. Mawar No. 12, Kota Tangerang Selatan
+----------------------------------
+No   : TRX-20261203-0012
+Tgl  : 03/12/2026 11:16
+Kasir: Rina
+----------------------------------
+Beras 5 kg       1 x  68.000    68.000
+Minyak 1 L       2 x  18.000    36.000
+----------------------------------
+Subtotal                   104.000
+Diskon 5%                   -5.200
+TOTAL                       98.800
+Tunai                      100.000
+Kembali                      1.200
+----------------------------------
+  Terima kasih, selamat belanja

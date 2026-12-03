@@ -1,0 +1,15 @@
+        TOKO SINAR MART
+   Jl. Mawar No. 12, Kota Tangerang Selatan
+----------------------------------
+No   : TRX-20261203-0013
+Tgl  : 03/12/2026 11:17
+Kasir: Rina
+----------------------------------
+Air Mineral 60   1 x   3.000     3.000
+----------------------------------
+Subtotal                     3.000
+TOTAL                        3.000
+Tunai                        5.000
+Kembali                      2.000
+----------------------------------
+  Terima kasih, selamat belanja

@@ -176,6 +176,7 @@ public class FormTransaksiKasir extends javax.swing.JFrame {
         panelBottomNav = new javax.swing.JPanel();
         btnCetakStruk = new javax.swing.JButton();
         btnRiwayatAntrean = new javax.swing.JButton();
+        btnReturBarang = new javax.swing.JButton();
         btnBukaShiftBaru = new javax.swing.JButton();
         btnTutupShift = new javax.swing.JButton();
         btnLogout = new javax.swing.JButton();
@@ -415,6 +416,13 @@ public class FormTransaksiKasir extends javax.swing.JFrame {
             }
         });
 
+        btnReturBarang.setText("Retur Barang");
+        btnReturBarang.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnReturBarangActionPerformed(evt);
+            }
+        });
+
         btnBukaShiftBaru.setText("Buka Shift Baru");
         btnBukaShiftBaru.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -447,6 +455,8 @@ public class FormTransaksiKasir extends javax.swing.JFrame {
                 .addComponent(btnCetakStruk, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(btnRiwayatAntrean, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnReturBarang, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(btnBukaShiftBaru, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -459,6 +469,7 @@ public class FormTransaksiKasir extends javax.swing.JFrame {
             .addGroup(panelBottomNavLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                 .addComponent(btnCetakStruk, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addComponent(btnRiwayatAntrean, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(btnReturBarang, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addComponent(btnBukaShiftBaru, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addComponent(btnTutupShift, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addComponent(btnLogout, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -660,6 +671,10 @@ public class FormTransaksiKasir extends javax.swing.JFrame {
         new FormRiwayatAntrean().setVisible(true);
     }                                                 
 
+    private void btnReturBarangActionPerformed(java.awt.event.ActionEvent evt) {                                               
+        new FormReturBarang(namaKasir, false).setVisible(true);
+    }                                              
+
     private void btnBukaShiftBaruActionPerformed(java.awt.event.ActionEvent evt) {                                                 
         try {
             service.bukaShift(namaKasir, 0);
@@ -706,6 +721,7 @@ public class FormTransaksiKasir extends javax.swing.JFrame {
     private javax.swing.JButton btnHapusItem;
     private javax.swing.JButton btnLogout;
     private javax.swing.JButton btnResetKeranjang;
+    private javax.swing.JButton btnReturBarang;
     private javax.swing.JButton btnRiwayatAntrean;
     private javax.swing.JButton btnTambahKeranjang;
     private javax.swing.JButton btnToggleJaringan;

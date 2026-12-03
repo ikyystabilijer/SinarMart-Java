@@ -85,6 +85,7 @@ public class FormKelolaBarang extends javax.swing.JFrame {
 
         panelTop = new javax.swing.JPanel();
         lblJudulMenu = new javax.swing.JLabel();
+        btnPengadaan = new javax.swing.JButton();
         btnKembali = new javax.swing.JButton();
         btnLogout = new javax.swing.JButton();
         lblPengguna = new javax.swing.JLabel();
@@ -104,6 +105,7 @@ public class FormKelolaBarang extends javax.swing.JFrame {
         spStok = new javax.swing.JSpinner();
         jLabelMin = new javax.swing.JLabel();
         spStokMin = new javax.swing.JSpinner();
+        btnTambah = new javax.swing.JButton();
         btnSimpan = new javax.swing.JButton();
         btnUbahStatus = new javax.swing.JButton();
         btnReset = new javax.swing.JButton();
@@ -120,6 +122,13 @@ public class FormKelolaBarang extends javax.swing.JFrame {
 
         lblJudulMenu.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         lblJudulMenu.setText("KELOLA DATA BARANG & STOK");
+
+        btnPengadaan.setText("Pengadaan PO & Terima");
+        btnPengadaan.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPengadaanActionPerformed(evt);
+            }
+        });
 
         btnKembali.setText("Kembali ke Beranda");
         btnKembali.addActionListener(new java.awt.event.ActionListener() {
@@ -146,8 +155,10 @@ public class FormKelolaBarang extends javax.swing.JFrame {
                 .addGap(15, 15, 15)
                 .addComponent(lblJudulMenu)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(lblPengguna, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(12, 12, 12)
+                .addComponent(lblPengguna, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(10, 10, 10)
+                .addComponent(btnPengadaan, javax.swing.GroupLayout.PREFERRED_SIZE, 175, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(10, 10, 10)
                 .addComponent(btnKembali, javax.swing.GroupLayout.PREFERRED_SIZE, 155, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(btnLogout, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -159,6 +170,7 @@ public class FormKelolaBarang extends javax.swing.JFrame {
                 .addGap(10, 10, 10)
                 .addGroup(panelTopLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblJudulMenu)
+                    .addComponent(btnPengadaan, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnKembali, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnLogout, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblPengguna))
@@ -187,10 +199,20 @@ public class FormKelolaBarang extends javax.swing.JFrame {
 
         spStokMin.setModel(new javax.swing.SpinnerNumberModel(5, 1, null, 1));
 
+        btnTambah.setBackground(new java.awt.Color(0, 128, 64));
+        btnTambah.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnTambah.setForeground(new java.awt.Color(255, 255, 255));
+        btnTambah.setText("Tambah Barang");
+        btnTambah.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnTambahActionPerformed(evt);
+            }
+        });
+
         btnSimpan.setBackground(new java.awt.Color(0, 51, 153));
         btnSimpan.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnSimpan.setForeground(new java.awt.Color(255, 255, 255));
-        btnSimpan.setText("Simpan");
+        btnSimpan.setText("Simpan Edit");
         btnSimpan.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnSimpanActionPerformed(evt);
@@ -278,11 +300,13 @@ public class FormKelolaBarang extends javax.swing.JFrame {
                                     .addComponent(jLabelMin)
                                     .addComponent(spStokMin, javax.swing.GroupLayout.DEFAULT_SIZE, 145, Short.MAX_VALUE)))
                             .addGroup(layout.createSequentialGroup()
-                                .addComponent(btnSimpan, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(btnUbahStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(btnReset, javax.swing.GroupLayout.DEFAULT_SIZE, 85, Short.MAX_VALUE)))
+                                .addComponent(btnTambah, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(btnSimpan, javax.swing.GroupLayout.DEFAULT_SIZE, 145, Short.MAX_VALUE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(btnUbahStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 145, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                .addComponent(btnReset, javax.swing.GroupLayout.DEFAULT_SIZE, 145, Short.MAX_VALUE)))
                         .addGap(20, 20, 20)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createSequentialGroup()
@@ -340,9 +364,12 @@ public class FormKelolaBarang extends javax.swing.JFrame {
                             .addComponent(spStokMin, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(15, 15, 15)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(btnSimpan, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnUbahStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnReset, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addComponent(btnTambah, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnSimpan, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btnUbahStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnReset, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addComponent(jScrollPaneBarang, javax.swing.GroupLayout.DEFAULT_SIZE, 380, Short.MAX_VALUE))
                 .addGap(20, 20, 20))
         );
@@ -354,7 +381,15 @@ public class FormKelolaBarang extends javax.swing.JFrame {
         muatDataBarang(txtCari.getText().trim());
     }                                             
 
+    private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {
+        simpanAtauTambahBarang(true);
+    }
+
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {                                          
+        simpanAtauTambahBarang(false);
+    }
+
+    private void simpanAtauTambahBarang(boolean modeTambah) {
         String kode = txtKode.getText().trim();
         String nama = txtNama.getText().trim();
         String kategori = (String) cbKategori.getSelectedItem();
@@ -383,12 +418,35 @@ public class FormKelolaBarang extends javax.swing.JFrame {
             }
 
             Barang existing = service.getBarang(kode);
+            if (modeTambah && existing != null) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Kode barcode '" + kode + "' sudah digunakan oleh '" + existing.getNamaBarang() + "'! Gunakan kode unik lain.",
+                    "Duplikasi Barcode Ditolak",
+                    JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+            if (!modeTambah && existing == null) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Barang dengan kode '" + kode + "' belum terdaftar. Klik 'Tambah Barang' untuk menambah produk baru!",
+                    "Barang Tidak Ditemukan",
+                    JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
             boolean aktif = (existing != null) ? existing.isAktif() : true;
 
             Barang b = new Barang(kode, nama, kategori, satuan, beli, jual, stok, min, aktif);
             service.simpanBarang(b);
 
-            JOptionPane.showMessageDialog(this, "Data barang '" + nama + "' berhasil disimpan!", "Sukses", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(
+                this,
+                (modeTambah ? "Barang baru '" : "Perubahan data barang '") + nama + "' berhasil disimpan!",
+                "Sukses",
+                JOptionPane.INFORMATION_MESSAGE
+            );
             muatDataBarang("");
             resetForm();
 
@@ -441,6 +499,11 @@ public class FormKelolaBarang extends javax.swing.JFrame {
         }
     }                                      
 
+    private void btnPengadaanActionPerformed(java.awt.event.ActionEvent evt) {                                             
+        new FormPengadaanBarang(namaPengguna, dariPemilik).setVisible(true);
+        this.dispose();
+    }                                            
+
     private void btnKembaliActionPerformed(java.awt.event.ActionEvent evt) {                                           
         new FormLaporanPemilik(namaPengguna).setVisible(true);
         this.dispose();
@@ -459,8 +522,10 @@ public class FormKelolaBarang extends javax.swing.JFrame {
     private javax.swing.JButton btnCariBarang;
     private javax.swing.JButton btnKembali;
     private javax.swing.JButton btnLogout;
+    private javax.swing.JButton btnPengadaan;
     private javax.swing.JButton btnReset;
     private javax.swing.JButton btnSimpan;
+    private javax.swing.JButton btnTambah;
     private javax.swing.JButton btnUbahStatus;
     private javax.swing.JComboBox<String> cbKategori;
     private javax.swing.JLabel jLabelBeli;

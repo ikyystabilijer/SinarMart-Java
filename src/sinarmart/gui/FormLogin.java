@@ -146,6 +146,9 @@ public class FormLogin extends javax.swing.JFrame {
             case "pemilik":
                 new FormLaporanPemilik(user.nama).setVisible(true);
                 break;
+            case "pemasok":
+                new FormPemasok(user.nama, user.pemasokId).setVisible(true);
+                break;
             default:
                 new FormTransaksiKasir(user.nama).setVisible(true);
                 break;
