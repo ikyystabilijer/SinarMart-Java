@@ -1,0 +1,15 @@
+        TOKO SINAR MART
+   Jl. Mawar No. 12, Kota Tangerang Selatan
+----------------------------------
+No   : TRX-20261203-0003
+Tgl  : 03/12/2026 09:11
+Kasir: Rina
+----------------------------------
+Beras 5 kg       1 x  68.000    68.000
+----------------------------------
+Subtotal                    68.000
+TOTAL                       68.000
+Tunai                       68.000
+Kembali                          0
+----------------------------------
+  Terima kasih, selamat belanja

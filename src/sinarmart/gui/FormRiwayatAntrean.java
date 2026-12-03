@@ -82,6 +82,7 @@ public class FormRiwayatAntrean extends javax.swing.JFrame {
         tblRiwayat = new javax.swing.JTable();
         btnSyncSekarang = new javax.swing.JButton();
         btnLihatStruk = new javax.swing.JButton();
+        btnHapusTransaksi = new javax.swing.JButton();
         btnTutup = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
@@ -159,6 +160,13 @@ public class FormRiwayatAntrean extends javax.swing.JFrame {
             }
         });
 
+        btnHapusTransaksi.setText("Ubah / Hapus Transaksi");
+        btnHapusTransaksi.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnHapusTransaksiActionPerformed(evt);
+            }
+        });
+
         btnTutup.setText("Tutup");
         btnTutup.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -179,6 +187,8 @@ public class FormRiwayatAntrean extends javax.swing.JFrame {
                         .addComponent(btnSyncSekarang, javax.swing.GroupLayout.PREFERRED_SIZE, 230, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnLihatStruk, javax.swing.GroupLayout.PREFERRED_SIZE, 160, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnHapusTransaksi, javax.swing.GroupLayout.PREFERRED_SIZE, 180, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(btnTutup, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(25, 25, 25))
@@ -194,6 +204,7 @@ public class FormRiwayatAntrean extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnSyncSekarang, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnLihatStruk, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnHapusTransaksi, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnTutup, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(20, 20, 20))
         );
@@ -252,6 +263,32 @@ public class FormRiwayatAntrean extends javax.swing.JFrame {
         }
     }                                             
 
+    private void btnHapusTransaksiActionPerformed(java.awt.event.ActionEvent evt) {                                                  
+        int row = tblRiwayat.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Pilih salah satu transaksi dari tabel terlebih dahulu!", "Peringatan", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String noTrx = (String) modelTabel.getValueAt(row, 0);
+        Transaksi target = null;
+        for (Transaksi t : antreanKirim.getDaftarTransaksi()) {
+            if (t.getNoTransaksi().equals(noTrx)) {
+                target = t;
+                break;
+            }
+        }
+
+        if (target != null) {
+            try {
+                // Aturan Bisnis 6: Transaksi yang sudah lunas tidak boleh diubah atau dihapus
+                target.hapusItem(0);
+            } catch (IllegalStateException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage(), "Aturan Bisnis 6 (Transaksi Lunas)", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }                                                 
+
     private void btnTutupActionPerformed(java.awt.event.ActionEvent evt) {                                         
         this.dispose();
     }                                        
@@ -261,6 +298,7 @@ public class FormRiwayatAntrean extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify                     
+    private javax.swing.JButton btnHapusTransaksi;
     private javax.swing.JButton btnLihatStruk;
     private javax.swing.JButton btnSyncSekarang;
     private javax.swing.JButton btnTutup;

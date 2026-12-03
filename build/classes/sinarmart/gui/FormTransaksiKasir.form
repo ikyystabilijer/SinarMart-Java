@@ -476,6 +476,8 @@
                   <EmptySpace type="unrelated" max="-2" attributes="0"/>
                   <Component id="btnRiwayatAntrean" min="-2" pref="180" max="-2" attributes="0"/>
                   <EmptySpace max="32767" attributes="0"/>
+                  <Component id="btnBukaShiftBaru" min="-2" pref="140" max="-2" attributes="0"/>
+                  <EmptySpace type="unrelated" max="-2" attributes="0"/>
                   <Component id="btnTutupShift" min="-2" pref="140" max="-2" attributes="0"/>
                   <EmptySpace type="unrelated" max="-2" attributes="0"/>
                   <Component id="btnLogout" min="-2" pref="100" max="-2" attributes="0"/>
@@ -487,6 +489,7 @@
               <Group type="103" groupAlignment="3" attributes="0">
                   <Component id="btnCetakStruk" alignment="3" min="-2" pref="38" max="-2" attributes="0"/>
                   <Component id="btnRiwayatAntrean" alignment="3" min="-2" pref="38" max="-2" attributes="0"/>
+                  <Component id="btnBukaShiftBaru" alignment="3" min="-2" pref="38" max="-2" attributes="0"/>
                   <Component id="btnTutupShift" alignment="3" min="-2" pref="38" max="-2" attributes="0"/>
                   <Component id="btnLogout" alignment="3" min="-2" pref="38" max="-2" attributes="0"/>
               </Group>
@@ -508,6 +511,14 @@
           </Properties>
           <Events>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnRiwayatAntreanActionPerformed"/>
+          </Events>
+        </Component>
+        <Component class="javax.swing.JButton" name="btnBukaShiftBaru">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Buka Shift Baru"/>
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnBukaShiftBaruActionPerformed"/>
           </Events>
         </Component>
         <Component class="javax.swing.JButton" name="btnTutupShift">
