@@ -1,13 +1,16 @@
 package sinarmart.gui;
 
 import sinarmart.model.Barang;
+import sinarmart.model.DetailTransaksi;
 import sinarmart.model.ReturBarang;
+import sinarmart.model.Transaksi;
 import sinarmart.service.KasirService;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.text.SimpleDateFormat;
+import java.util.List;
 
 /**
  * Form Retur Barang Pelanggan (Kasir Ajukan -> Pemilik Otorisasi)
@@ -19,7 +22,8 @@ public class FormReturBarang extends JFrame {
     private final boolean isPemilik;
     private final KasirService service = KasirService.getInstance();
 
-    private JTextField txtNoTrx, txtAlasan;
+    private JTextField txtAlasan;
+    private JComboBox<String> cbNoTrx;
     private JComboBox<Barang> cbBarang;
     private JComboBox<String> cbTindakan;
     private JCheckBox chkLayakJual;
@@ -52,7 +56,9 @@ public class FormReturBarang extends JFrame {
         JPanel form = new JPanel(new GridLayout(3, 4, 8, 6));
         form.setBorder(BorderFactory.createTitledBorder("Pengajuan Retur Pelanggan (Wajib Nomor Struk / Transaksi)"));
 
-        txtNoTrx = new JTextField();
+        cbNoTrx = new JComboBox<>();
+        cbNoTrx.setEditable(true);
+        cbNoTrx.addActionListener(e -> pilihBarangDariTransaksi());
         cbBarang = new JComboBox<>();
         for (Barang b : service.getSemuaBarang()) {
             cbBarang.addItem(b);
@@ -63,7 +69,7 @@ public class FormReturBarang extends JFrame {
         chkLayakJual = new JCheckBox("Barang Masih Layak Jual (Masuk Stok)");
         chkLayakJual.setSelected(false);
 
-        form.add(new JLabel("No. Transaksi (Struk):")); form.add(txtNoTrx);
+        form.add(new JLabel("No. Transaksi (Struk):")); form.add(cbNoTrx);
         form.add(new JLabel("Barang Diretur:")); form.add(cbBarang);
         form.add(new JLabel("Jumlah Retur:")); form.add(spJumlah);
         form.add(new JLabel("Tindakan:")); form.add(cbTindakan);
@@ -110,6 +116,7 @@ public class FormReturBarang extends JFrame {
     }
 
     private void muatData() {
+        muatDaftarTransaksi();
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm");
         modelRetur.setRowCount(0);
         for (ReturBarang rb : service.getSemuaRetur()) {
@@ -123,12 +130,51 @@ public class FormReturBarang extends JFrame {
         }
     }
 
+    private void muatDaftarTransaksi() {
+        Object prev = cbNoTrx.getSelectedItem();
+        cbNoTrx.removeAllItems();
+        List<Transaksi> daftar = service.getTransaksiByPeriode("Semua");
+        for (int i = daftar.size() - 1; i >= 0; i--) {
+            Transaksi t = daftar.get(i);
+            if (!"diduga_duplikat".equalsIgnoreCase(t.getStatus())) {
+                cbNoTrx.addItem(t.getNoTransaksi());
+            }
+        }
+        if (prev != null) {
+            cbNoTrx.setSelectedItem(prev);
+        } else if (cbNoTrx.getItemCount() > 0) {
+            cbNoTrx.setSelectedIndex(0);
+            pilihBarangDariTransaksi();
+        }
+    }
+
+    private void pilihBarangDariTransaksi() {
+        Object sel = cbNoTrx.getSelectedItem();
+        if (sel == null) return;
+        String noTrx = sel.toString().trim();
+        for (Transaksi t : service.getTransaksiByPeriode("Semua")) {
+            if (t.getNoTransaksi().equalsIgnoreCase(noTrx) && !t.getItems().isEmpty()) {
+                DetailTransaksi first = t.getItems().get(0);
+                String kode = first.getBarang().getKodeBarang();
+                for (int i = 0; i < cbBarang.getItemCount(); i++) {
+                    if (cbBarang.getItemAt(i).getKodeBarang().equalsIgnoreCase(kode)) {
+                        cbBarang.setSelectedIndex(i);
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+    }
+
     private void aksiAjukan() {
         try {
             Barang b = (Barang) cbBarang.getSelectedItem();
             if (b == null) return;
+            Object noTrxObj = cbNoTrx.isEditable() ? cbNoTrx.getEditor().getItem() : cbNoTrx.getSelectedItem();
+            String noTrx = (noTrxObj != null) ? noTrxObj.toString().trim() : "";
             ReturBarang rb = service.ajukanRetur(
-                txtNoTrx.getText().trim(), b.getKodeBarang(),
+                noTrx, b.getKodeBarang(),
                 (Integer) spJumlah.getValue(), txtAlasan.getText().trim(),
                 (String) cbTindakan.getSelectedItem(), chkLayakJual.isSelected()
             );
