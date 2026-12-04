@@ -23,6 +23,7 @@ public class Transaksi {
     private Pembayaran pembayaran;
     private boolean lunas;
     private String statusKirim; // "PENDING" atau "TERKIRIM"
+    private String status = "lunas"; // "lunas" atau "diduga_duplikat"
 
     public Transaksi(String noTransaksi, String kasir, String idShift) {
         this.noTransaksi = noTransaksi;
@@ -217,4 +218,6 @@ public class Transaksi {
 
     public String getStatusKirim() { return statusKirim; }
     public void setStatusKirim(String statusKirim) { this.statusKirim = statusKirim; }
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
 }

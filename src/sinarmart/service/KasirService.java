@@ -789,4 +789,49 @@ public class KasirService {
         }
         return hasil;
     }
+
+    public synchronized void tandaiTransaksiDuplikat(String noTransaksi, String alasan) {
+        if (noTransaksi == null || noTransaksi.trim().isEmpty()) {
+            throw new IllegalArgumentException("Pilih transaksi terlebih dahulu!");
+        }
+        if (alasan == null || alasan.trim().isEmpty()) {
+            throw new IllegalArgumentException("Alasan penandaan duplikat wajib diisi!");
+        }
+
+        Transaksi target = null;
+        for (Transaksi t : antreanKirim.getDaftarTransaksi()) {
+            if (noTransaksi.equalsIgnoreCase(t.getNoTransaksi())) {
+                target = t;
+                break;
+            }
+        }
+        if (target == null) {
+            throw new IllegalArgumentException("Transaksi " + noTransaksi + " tidak ditemukan.");
+        }
+        if ("diduga_duplikat".equalsIgnoreCase(target.getStatus())) {
+            throw new IllegalStateException("Transaksi " + noTransaksi + " sudah berstatus diduga_duplikat.");
+        }
+
+        target.setStatus("diduga_duplikat");
+
+        Connection conn = Koneksi.getKoneksi();
+        if (conn != null) {
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE transaksi SET status = 'diduga_duplikat' WHERE no_transaksi = ?")) {
+                ps.setString(1, noTransaksi);
+                ps.executeUpdate();
+            } catch (SQLException ex) {
+                System.err.println("[DUPLIKAT DB INFO] " + ex.getMessage());
+            }
+
+            try (PreparedStatement psAudit = conn.prepareStatement(
+                    "INSERT INTO jejak_perubahan (waktu, pengguna_id, tabel, aksi, nilai_lama, nilai_baru, alasan) VALUES (NOW(), ?, 'transaksi', 'TANDAI_DUPLIKAT', 'lunas', 'diduga_duplikat', ?)")) {
+                psAudit.setInt(1, currentUserId > 0 ? currentUserId : 1);
+                psAudit.setString(2, "Transaksi " + noTransaksi + ": " + alasan.trim());
+                psAudit.executeUpdate();
+            } catch (SQLException ex) {
+                System.err.println("[AUDIT DB INFO] " + ex.getMessage());
+            }
+        }
+    }
 }

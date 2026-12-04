@@ -20,6 +20,7 @@ public class FormLaporanPemilik extends JFrame {
     private final KasirService service = KasirService.getInstance();
 
     private DefaultTableModel modelTrx;
+    private JTable tblTrx;
     private DefaultTableModel modelLabaProduk;
     private DefaultTableModel modelShift;
     private DefaultTableModel modelStok;
@@ -90,10 +91,39 @@ public class FormLaporanPemilik extends JFrame {
         JTabbedPane tabs = new JTabbedPane();
 
         // Tab 1: Transaksi
-        modelTrx = new DefaultTableModel(new String[]{"No Transaksi", "Tanggal", "Kasir", "Metode", "Subtotal", "Diskon", "Total"}, 0) {
+        JPanel tabTrx = new JPanel(new BorderLayout(8, 8));
+        modelTrx = new DefaultTableModel(new String[]{"No Transaksi", "Tanggal", "Kasir", "Metode", "Subtotal", "Diskon", "Total", "Status"}, 0) {
             public boolean isCellEditable(int r, int c) { return false; }
         };
-        tabs.addTab("Riwayat Penjualan", new JScrollPane(new JTable(modelTrx)));
+        tblTrx = new JTable(modelTrx);
+        tabTrx.add(new JScrollPane(tblTrx), BorderLayout.CENTER);
+
+        JButton btnTandaiDuplikat = new JButton("Tandai Diduga Duplikat");
+        btnTandaiDuplikat.setBackground(new Color(185, 28, 28));
+        btnTandaiDuplikat.setForeground(Color.WHITE);
+        btnTandaiDuplikat.addActionListener(e -> {
+            int row = tblTrx.getSelectedRow();
+            if (row < 0) {
+                JOptionPane.showMessageDialog(this, "Pilih transaksi pada tabel terlebih dahulu!", "Peringatan", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            String noTrx = (String) modelTrx.getValueAt(row, 0);
+            String alasan = JOptionPane.showInputDialog(this, "Masukkan alasan penandaan duplikat untuk " + noTrx + ":", "Tandai Diduga Duplikat", JOptionPane.QUESTION_MESSAGE);
+            if (alasan == null) {
+                return;
+            }
+            try {
+                service.tandaiTransaksiDuplikat(noTrx, alasan);
+                JOptionPane.showMessageDialog(this, "Transaksi " + noTrx + " berhasil ditandai diduga_duplikat dan dicatat di jejak perubahan.", "Sukses", JOptionPane.INFORMATION_MESSAGE);
+                muatLaporan();
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Gagal: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+        JPanel pBtnTrx = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        pBtnTrx.add(btnTandaiDuplikat);
+        tabTrx.add(pBtnTrx, BorderLayout.SOUTH);
+        tabs.addTab("Riwayat Penjualan", tabTrx);
 
         // Tab 2: Laba Kotor per Produk
         modelLabaProduk = new DefaultTableModel(
@@ -205,33 +235,39 @@ public class FormLaporanPemilik extends JFrame {
         Map<String, double[]> rekapProduk = new LinkedHashMap<>();
         Map<String, Barang> mapBarang = new LinkedHashMap<>();
 
+        int jumlahLunas = 0;
         for (Transaksi t : listTrx) {
-            totalOmzet += t.getTotalAkhir();
             String metode = (t.getPembayaran() != null) ? t.getPembayaran().getMetode() : "Tunai";
-            if (metode.toLowerCase().contains("qris")) sumQris += t.getTotalAkhir();
-            else if (metode.toLowerCase().contains("transfer")) sumTransfer += t.getTotalAkhir();
-            else sumTunai += t.getTotalAkhir();
+            boolean isDuplikat = "diduga_duplikat".equalsIgnoreCase(t.getStatus());
 
-            double rasioNeto = (t.getSubtotal() > 0) ? (t.getTotalAkhir() / t.getSubtotal()) : 1.0;
-            for (DetailTransaksi d : t.getItems()) {
-                Barang b = d.getBarang();
-                Barang katalog = service.getBarang(b.getKodeBarang());
-                double hargaBeli = (b.getHargaBeli() < d.getHargaSatuan())
-                    ? b.getHargaBeli()
-                    : (katalog != null ? katalog.getHargaBeli() : b.getHargaBeli());
-                double subOmzet = d.getSubtotal() * rasioNeto;
-                double subModal = hargaBeli * d.getJumlah();
-                totalModal += subModal;
+            if (!isDuplikat) {
+                jumlahLunas++;
+                totalOmzet += t.getTotalAkhir();
+                if (metode.toLowerCase().contains("qris")) sumQris += t.getTotalAkhir();
+                else if (metode.toLowerCase().contains("transfer")) sumTransfer += t.getTotalAkhir();
+                else sumTunai += t.getTotalAkhir();
 
-                String kode = b.getKodeBarang();
-                if (!mapBarang.containsKey(kode)) {
-                    mapBarang.put(kode, (katalog != null) ? katalog : b);
+                double rasioNeto = (t.getSubtotal() > 0) ? (t.getTotalAkhir() / t.getSubtotal()) : 1.0;
+                for (DetailTransaksi d : t.getItems()) {
+                    Barang b = d.getBarang();
+                    Barang katalog = service.getBarang(b.getKodeBarang());
+                    double hargaBeli = (b.getHargaBeli() < d.getHargaSatuan())
+                        ? b.getHargaBeli()
+                        : (katalog != null ? katalog.getHargaBeli() : b.getHargaBeli());
+                    double subOmzet = d.getSubtotal() * rasioNeto;
+                    double subModal = hargaBeli * d.getJumlah();
+                    totalModal += subModal;
+
+                    String kode = b.getKodeBarang();
+                    if (!mapBarang.containsKey(kode)) {
+                        mapBarang.put(kode, (katalog != null) ? katalog : b);
+                    }
+                    double[] agg = rekapProduk.getOrDefault(kode, new double[]{0, 0, 0});
+                    agg[0] += d.getJumlah();
+                    agg[1] += subOmzet;
+                    agg[2] += subModal;
+                    rekapProduk.put(kode, agg);
                 }
-                double[] agg = rekapProduk.getOrDefault(kode, new double[]{0, 0, 0});
-                agg[0] += d.getJumlah();
-                agg[1] += subOmzet;
-                agg[2] += subModal;
-                rekapProduk.put(kode, agg);
             }
 
             modelTrx.addRow(new Object[]{
@@ -241,7 +277,8 @@ public class FormLaporanPemilik extends JFrame {
                 metode,
                 String.format("%,.0f", t.getSubtotal()),
                 String.format("%,.0f", t.getNominalDiskon()),
-                String.format("%,.0f", t.getTotalAkhir())
+                String.format("%,.0f", t.getTotalAkhir()),
+                t.getStatus()
             });
         }
 
@@ -264,7 +301,7 @@ public class FormLaporanPemilik extends JFrame {
         double estimasiLabaKotor = totalOmzet - totalModal;
         lblOmzetVal.setText("Rp " + String.format("%,.0f", totalOmzet));
         lblLabaVal.setText("Rp " + String.format("%,.0f", estimasiLabaKotor));
-        lblTrxCountVal.setText(listTrx.size() + " Transaksi");
+        lblTrxCountVal.setText(jumlahLunas + " Transaksi");
         lblMetodeSummary.setText(String.format(
             "Komposisi Bayar (%s): Tunai Rp %,.0f  |  QRIS Rp %,.0f  |  Transfer Bank Rp %,.0f",
             periode, sumTunai, sumQris, sumTransfer
