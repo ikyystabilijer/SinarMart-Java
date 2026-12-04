@@ -1,5 +1,7 @@
 package sinarmart.gui;
 
+import sinarmart.model.Barang;
+import sinarmart.model.Pemasok;
 import sinarmart.model.PenerimaanBarang;
 import sinarmart.model.PurchaseOrder;
 import sinarmart.service.KasirService;
@@ -8,6 +10,8 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
 
 /**
  * Form Khusus Role Pemasok (Supplier)
@@ -93,8 +97,20 @@ public class FormPemasok extends JFrame {
             JOptionPane.showMessageDialog(this, "Status PO " + noPo + " diperbarui menjadi DIKIRIM.", "Sukses", JOptionPane.INFORMATION_MESSAGE);
             muatData();
         });
+        JButton btnTerimaPO = new JButton("Terima Barang dari PO Terpilih");
+        btnTerimaPO.setBackground(new Color(15, 118, 110));
+        btnTerimaPO.setForeground(Color.WHITE);
+        btnTerimaPO.addActionListener(e -> {
+            int row = tblPO.getSelectedRow();
+            String noPo = (row >= 0) ? (String) modelPO.getValueAt(row, 0) : null;
+            String kodeBrg = (row >= 0) ? (String) modelPO.getValueAt(row, 2) : null;
+            int qty = (row >= 0) ? Integer.parseInt(modelPO.getValueAt(row, 4).toString()) : 24;
+            bukaDialogPenerimaan(noPo, kodeBrg, qty);
+        });
+
         JPanel pBtnPO = new JPanel(new FlowLayout(FlowLayout.LEFT));
         pBtnPO.add(btnKirim);
+        pBtnPO.add(btnTerimaPO);
         tabPO.add(pBtnPO, BorderLayout.SOUTH);
         tabs.addTab("Daftar Purchase Order (PO)", tabPO);
 
@@ -108,9 +124,98 @@ public class FormPemasok extends JFrame {
         };
         tblPenerimaan = new JTable(modelPenerimaan);
         tabTerima.add(new JScrollPane(tblPenerimaan), BorderLayout.CENTER);
+
+        JButton btnCatatTerima = new JButton("Catat Penerimaan Barang Baru");
+        btnCatatTerima.setBackground(new Color(15, 118, 110));
+        btnCatatTerima.setForeground(Color.WHITE);
+        btnCatatTerima.addActionListener(e -> bukaDialogPenerimaan(null, null, 24));
+        JPanel pBtnTerima = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        pBtnTerima.add(btnCatatTerima);
+        tabTerima.add(pBtnTerima, BorderLayout.SOUTH);
+
         tabs.addTab("Catatan Penerimaan, Barang Cacat & Pembayaran", tabTerima);
 
         add(tabs, BorderLayout.CENTER);
+    }
+
+    private void bukaDialogPenerimaan(String defaultNoPo, String defaultKodeBarang, int defaultQty) {
+        List<Barang> semuaBarang = service.getSemuaBarang();
+        if (semuaBarang.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Data barang kosong.", "Peringatan", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Pemasok pemasokObj = null;
+        for (Pemasok p : service.getSemuaPemasok()) {
+            if (p.getId() == pemasokId) {
+                pemasokObj = p;
+                break;
+            }
+        }
+        if (pemasokObj == null && !service.getSemuaPemasok().isEmpty()) {
+            pemasokObj = service.getSemuaPemasok().get(0);
+        }
+
+        String defaultFaktur = "FKT-" + new SimpleDateFormat("yyyyMMdd").format(new Date()) + "-" + (100 + (int) (Math.random() * 900));
+        JTextField txtFaktur = new JTextField(defaultFaktur);
+        JTextField txtPo = new JTextField(defaultNoPo != null ? defaultNoPo : "");
+
+        JComboBox<Barang> cbBarang = new JComboBox<>(semuaBarang.toArray(new Barang[0]));
+        if (defaultKodeBarang != null) {
+            for (int i = 0; i < cbBarang.getItemCount(); i++) {
+                if (cbBarang.getItemAt(i).getKodeBarang().equalsIgnoreCase(defaultKodeBarang)) {
+                    cbBarang.setSelectedIndex(i);
+                    break;
+                }
+            }
+        }
+
+        JTextField txtFakturQty = new JTextField(String.valueOf(defaultQty));
+        JTextField txtBaik = new JTextField(String.valueOf(defaultQty));
+        JTextField txtRusak = new JTextField("0");
+        JComboBox<String> cbBayar = new JComboBox<>(new String[]{"tunai", "utang"});
+        JTextField txtCatatan = new JTextField();
+
+        JPanel form = new JPanel(new GridLayout(0, 2, 6, 6));
+        form.add(new JLabel("No. Faktur:")); form.add(txtFaktur);
+        form.add(new JLabel("No. PO (opsional):")); form.add(txtPo);
+        form.add(new JLabel("Barang:")); form.add(cbBarang);
+        form.add(new JLabel("Jumlah Faktur:")); form.add(txtFakturQty);
+        form.add(new JLabel("Jumlah Baik:")); form.add(txtBaik);
+        form.add(new JLabel("Jumlah Rusak:")); form.add(txtRusak);
+        form.add(new JLabel("Pembayaran:")); form.add(cbBayar);
+        form.add(new JLabel("Catatan Kondisi:")); form.add(txtCatatan);
+
+        int res = JOptionPane.showConfirmDialog(this, form, "Catat Penerimaan Barang (Pemasok)", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (res != JOptionPane.OK_OPTION) {
+            return;
+        }
+
+        try {
+            int jmlFaktur = Integer.parseInt(txtFakturQty.getText().trim());
+            int jmlBaik = Integer.parseInt(txtBaik.getText().trim());
+            int jmlRusak = Integer.parseInt(txtRusak.getText().trim());
+            String bayar = (String) cbBayar.getSelectedItem();
+            Date jatuhTempo = "utang".equalsIgnoreCase(bayar) ? new Date(System.currentTimeMillis() + 14L * 86400000L) : null;
+
+            service.catatPenerimaan(
+                txtFaktur.getText().trim(),
+                txtPo.getText().trim(),
+                pemasokObj,
+                (Barang) cbBarang.getSelectedItem(),
+                jmlFaktur,
+                jmlBaik,
+                jmlRusak,
+                txtCatatan.getText().trim(),
+                bayar,
+                jatuhTempo,
+                namaPemasok
+            );
+            JOptionPane.showMessageDialog(this, "Penerimaan berhasil dicatat (menunggu verifikasi Pemilik).", "Sukses", JOptionPane.INFORMATION_MESSAGE);
+            muatData();
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Gagal: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private void muatData() {
